@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sam Store Pro</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f1f3f6;}
+header {background:#131921;color:white;padding:15px;text-align:center;}
+
+.top {
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+  background:#232f3e;
+  color:white;
+}
+
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  padding:15px;
+}
+
+.card {
+  background:white;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.card img {
+  width:100%;
+  border-radius:10px;
+}
+
+button {
+  background:#25D366;
+  color:white;
+  border:none;
+  padding:10px;
+  width:100%;
+  margin-top:5px;
+  border-radius:5px;
+}
+
+.cart-box {
+  background:white;
+  margin:15px;
+  padding:10px;
+  border-radius:10px;
+}
+
+.admin {
+  background:#fff3cd;
+  padding:10px;
+  margin:15px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🛒 Sam Store Pro</h2>
+</header>
+
+<div class="top">
+  <div>👤 <span id="user">Guest</span></div>
+  <div>🛒 Cart: <span id="count">0</span></div>
+</div>
+
+<div style="padding:10px;text-align:center;">
+  <input id="name" placeholder="Antre non ou">
+  <button onclick="login()">Login</button>
+</div>
+
+<div class="container" id="products"></div>
+
+<div class="cart-box">
+  <h3>🧾 Order Summary</h3>
+  <div id="summary">Pa gen pwodwi ankò</div>
+  <h4>Total: $<span id="total">0</span></h4>
+  <button onclick="checkout()">💬 Checkout WhatsApp</button>
+</div>
+
+<div class="admin">
+  <h3>📊 Admin Panel (Preview Orders)</h3>
+  <div id="adminLog">Pa gen lòd ankò</div>
+</div>
+
+<script>
+let cart = [];
+let orders = [];
+
+let products = [
+ {name:"Wireless Earbuds", price:20},
+ {name:"Smart Watch", price:35},
+ {name:"Power Bank", price:18},
+ {name:"Bluetooth Speaker", price:25},
+ {name:"Ring Light", price:22},
+ {name:"Phone Tripod", price:15}
+];
+
+function loadProducts(){
+ let html="";
+ products.forEach(p=>{
+ html+=`
+ <div class="card">
+  <img src="https://via.placeholder.com/200">
+  <h4>${p.name}</h4>
+  <p>$${p.price}</p>
+  <button onclick="add('${p.name}',${p.price})">Add Cart</button>
+ </div>`;
+ });
+ document.getElementById("products").innerHTML=html;
+}
+
+function add(name,price){
+ cart.push({name,price});
+ updateCart();
+}
+
+function updateCart(){
+ document.getElementById("count").innerText=cart.length;
+
+ let total=0;
+ let text="";
+
+ cart.forEach(p=>{
+  total+=p.price;
+  text+=`✔ ${p.name} - $${p.price}<br>`;
+ });
+
+ let tax = total * 0.05;
+ let final = total + tax;
+
+ document.getElementById("summary").innerHTML =
+ text + "<br>Tax (5%): $" + tax.toFixed(2);
+
+ document.getElementById("total").innerText = final.toFixed(2);
+}
+
+function login(){
+ let n=document.getElementById("name").value;
+ document.getElementById("user").innerText=n;
+}
+
+function checkout(){
+ let phone="50949244494";
+
+ let msg="🛒 New Order:\n";
+ cart.forEach(p=>{
+ msg+=p.name+" - $"+p.price+"\n";
+ });
+
+ let total=0;
+ cart.forEach(p=>total+=p.price);
+ let tax=total*0.05;
+ let final=total+tax;
+
+ msg+="\nTotal: $"+final.toFixed(2);
+
+ orders.push(msg);
+ document.getElementById("adminLog").innerHTML = orders.join("<br><hr>");
+
+ let url="https://wa.me/"+phone+"?text="+encodeURIComponent(msg);
+ window.open(url,"_blank");
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
